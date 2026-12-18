@@ -40,10 +40,11 @@ label arrival:
     "她听到运输船方向的同伴焦急的呼喊声，但是，为了保护爱丽丝和老师，她毅然迎着前方的引力，"
     "纵身跳入了老师和爱丽丝消失的地方。"
 
-    scene bg temple
+    scene bg snow
     with fade
     "老师陷入了短暂的昏迷。再醒来时，他发现自己置身于一处完全陌生的地方——似乎是山海经风格的广场、"
     "院角的红墙脚下还堆着未融的初雪。"
+    scene bg temple_wall
     show arisu at right with dissolve
     a "啊！老师醒过来了！老师，你感觉怎么样，有没有受伤？"
     "老师尝试活动手脚、感受全身的状态，没有明显的疼痛或失去知觉的部分。"
@@ -70,6 +71,10 @@ label arrival:
     k "现在不是说这些的时候，老师！"
     k "……言归正传。您昏迷的时候，我勘察了周围的环境。"
     k "目前看来，我们所在的位置不属于基沃托斯的任何一个地方。"
+    scene bg temple_close
+    show arisu at right
+    show kei at left
+    with dissolve
     k "这里的居民把这个地方叫做“北京”，而我们现在正在北京的一个地标，也就是“天坛”。"
     k "经过扫描，我的终端显示，跟我们一起被送到这里来的，还有大量钢铁大陆的残骸以及碎片，"
     k "他们散落在由一系列建筑和地标构成的“中轴线”上。"
@@ -84,6 +89,10 @@ label arrival:
     t "爱丽丝，这个清单你也来看看吧。"
     a "哦哦！这是为新的任务和新的地图准备的，专属于勇者小队的冒险日志！"
     a "爱丽丝、凯伊和老师的小队，要开始新的冒险了！"
+    scene bg temple_square
+    show arisu at right
+    show kei at left
+    with dissolve
     "在爱丽丝研究任务清单的时候，老师注意到凯伊的脸色不太对劲，他来到凯伊的身边。"
     t "凯伊酱？怎么了吗？"
     k "……"
@@ -96,8 +105,9 @@ label arrival:
     a "噢噢，爱丽丝已经清楚任务的内容了！勇者小队，现在出发！"
     t "爱丽丝，让我再看看任务清单好吗？"
 
-    scene bg journal_start
-    with fade
+    hide kei
+    hide arisu
+    with dissolve
     "爱丽丝将清单递给老师，上面赫然写着“勇者日志”四个字。"
     "老师把它翻到了最后一页，写上：“最终目标：三个人一起回去”，而后将它合上，交还凯伊。"
     show kei at left with dissolve

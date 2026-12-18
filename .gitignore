@@ -1,0 +1,7 @@
+build/
+dist/
+node_modules/
+*.rpyc
+*.log
+story/game/cache/
+story/game/saves/

@@ -1,7 +1,7 @@
 label palace:
     # 有人在等我们
 
-    scene bg palace
+    scene bg meridian
     show kei at left
     show arisu at right
     with fade
@@ -25,8 +25,16 @@ label palace:
     # 故宫 · 扑克牌配对
     "什亭之匣的屏幕上翻开了一排排纸牌。最后两张配对成功，灰暗的网络图标终于亮了起来。"
     "总之，在阿罗娜和普拉娜的帮助下，三人成功获得了通行权限，经由午门进入了故宫的内部区域。"
+    scene bg imperial_path
+    show kei at left
+    show arisu at right
+    with dissolve
     "三人沿着中轴线一路向前。"
     a "好壮观……"
+    scene bg courtyard
+    show kei at left
+    show arisu at right
+    with dissolve
     k "根据目前的数据推算，连接最稳定的位置就在这里。"
     # 老师 · 读建筑上的牌匾
     t "交泰殿……"
@@ -47,7 +55,7 @@ label palace:
     t "你还好吗？"
     k "我没事……有点累而已。比起这个，装置……"
 
-    scene bg palace
+    scene bg courtyard
     with fade
     "装置里传出了清晰的、熟悉的说话声。"
     # 莉音 · 通讯

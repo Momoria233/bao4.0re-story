@@ -1,0 +1,42 @@
+* { box-sizing:border-box; }
+body { margin:0; background:#091c2d; font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; }
+button { width:var(--control-width,auto); padding:0; border:none; color:inherit; background:none; font:inherit; cursor:pointer; touch-action:manipulation; }
+button:focus-visible { outline:3px solid #16b6e1; outline-offset:1px; }
+button:disabled { cursor:default; opacity:.55; }
+img { display:block; user-select:none; pointer-events:none; }
+[hidden] { display:none!important; }
+.reader { --line-size:17px; --controls-right:max(22px,env(safe-area-inset-right)); --controls-top:max(8px,env(safe-area-inset-top)); user-select:none; }
+.reader-stage,.dialog { cursor:pointer; }
+.reader-bg { object-fit:cover; }
+.photo-stage .reader-bg { object-fit:fill; }
+.split { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+.reader-menu,.dialog-scroll,.choices,.backlog,.chapters,.player-settings { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.reader-menu { z-index:2; }
+.reader-stage,.reader-dock { touch-action:manipulation; }
+.reader-overlay { padding-inline: min(6%,32px); align-items:center; }
+.chapters { max-height:min(68vh,530px); }
+.backlog-line:hover,.reader-tool:not(:disabled):hover { background:#d3f2fe; color:#142e47; }
+.log-name { display:inline-block; color:#fff; margin-right:10px; }
+.chapter-sub { display:block; color:#5d7289; font-size:14px; }
+.restart,.finish-actions button { padding:10px 16px; background:white; font-weight:700; border-radius:4px; color:#23415c; }
+.finish-actions { justify-content:center; }
+#next { background:#fff080; }
+#warning { position:absolute; top:12%; left:5%; background:#6d1830; padding:8px 12px; border-radius:4px; z-index:5; }
+#speed { width:36%; }
+.clean .reader-header,.clean .reader-dock,.clean .choices { display:none; }
+.reduced .advance-mark { animation:none; }
+.reader-tools .reader-tool:active,.choice:active { transform:skewX(-8deg) scale(.97); }
+@media (orientation:landscape) and (max-height:600px) {
+  .reader { --controls-right:max(25px,env(safe-area-inset-right)); }
+  .reader-finish { padding:4px 0; }
+  .finish-title { font-size:22px; margin:3px 0; }
+  .finish-actions { margin-top:10px; }
+}
+@media (min-width:1100px) {
+  .dialog,.reader-finish { max-width:1150px; margin-inline:auto; }
+}
+@media (max-width:370px) {
+  .reader-panel { padding-inline:10px; }
+  .reader-panel-header { margin-inline:-10px; }
+  .reader-option { gap:4px; }
+}

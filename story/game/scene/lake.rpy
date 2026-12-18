@@ -1,7 +1,7 @@
 label lake:
     # 请把我也写进去
 
-    scene bg lake
+    scene bg canal
     show kei at left
     show arisu at right
     with fade
@@ -47,6 +47,10 @@ label lake:
     a "只要在害怕的时候，仍然愿意相信些什么……愿意为了那些重要的事情努力，就已经很了不起了。"
     k "……原来如此。"
     a "嘿嘿！这是爱丽丝的勇者秘籍哦！"
+    scene bg willow
+    show kei at left
+    show arisu at right
+    with dissolve
     "沉默。凯伊深吸了一口气。"
     k "老师，爱丽丝……我一直都很害怕。"
     k "我害怕失去老师，害怕失去爱丽丝，还有桃、绿、柚子…………如果，我是说如果，"
@@ -56,13 +60,14 @@ label lake:
     t "毕竟任务就是“三个人一起回去”嘛。"
     a "没错！我们是“组队”的哦！"
 
-    scene bg journal
-    with fade
+    hide kei
+    hide arisu
+    with dissolve
     "爱丽丝将日志翻到任务清单那一页。"
     a "最终任务已更新！所有人——凯伊，老师，爱丽丝，三个人，一起回去！凯伊，在这里写上自己的名字吧！"
     "凯伊接过笔，在“所有人”三个字下面，一笔一划地写下自己的名字：天童凯伊。"
 
-    scene bg lake
+    scene bg sunset
     show kei at left
     show arisu at right
     with fade

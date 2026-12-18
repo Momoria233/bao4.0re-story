@@ -1,7 +1,7 @@
 label hill:
     # 把这座城记下来
 
-    scene bg hill
+    scene bg axis
     show kei at left
     show arisu at right
     with fade
@@ -10,6 +10,10 @@ label hill:
     "一路上，爱丽丝收集可能用到的素材，交由老师进行整理，凯伊则持续更新队伍的收获，不断完善方案。"
     t "凯伊，休息一会儿吧，日志可以先放一放。"
     k "呼，也是。适当的休息反而有利于后续的工作呢。"
+    scene bg rooftops
+    show kei at left
+    show arisu at right
+    with dissolve
     "凯伊站在栏杆边往下看。一路走来的路程尽收眼底。"
     t "地图补完了吗？"
     k "目前还差最后一段。"
@@ -87,7 +91,7 @@ label hill:
     # 空间夹层 · 射击打靶
     "爱丽丝和凯伊在彼此的掩护下，终于带着老师冲出了这片虚无。"
 
-    scene bg lake
+    scene bg canal
     show kei at left
     show arisu at right
     with fade

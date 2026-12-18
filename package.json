@@ -1,0 +1,12 @@
+{
+  "name": "bao-story",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node tools/compile-story.cjs",
+    "art": "node tools/art.cjs",
+    "figures": "node tools/export-figures.cjs",
+    "renpy": "node tools/prepare-renpy.cjs",
+    "test": "node --test tests/*.test.cjs"
+  }
+}

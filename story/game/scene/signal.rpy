@@ -183,6 +183,10 @@ label signal:
     k "爱丽丝，就算你这么说……"
     t "就是有点不太坦率。"
     k "老——师——！你又在戏弄我！你一露出这种表情，我就知道了！"
+    scene bg qianmen
+    show kei at left
+    show arisu at right
+    with dissolve
     "结账完毕，三人走出文创店铺时，一直在运作的装置突然有了反应。"
     a "那是什么声音？好像是从凯伊那边发出来的。"
     k "是定位装置，我们走。老师，请快一点！"
@@ -195,7 +199,6 @@ label signal:
     "凯伊在日志上进行记录：待确认的异响。"
     a "任务推进到下一个阶段了！"
     k "那么，出发吧。如果装置真的连接上了什么，我们需要一个合适的地方继续增强装置的信号。"
-    hide kei with dissolve
-    hide arisu with dissolve
+    scene bg passage with dissolve
     "于是勇者小队继续前进。其中一个影子里，有一枚小小的、六角的东西挂在身体一侧，随着脚步前后摇晃。"
     return

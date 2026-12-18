@@ -1,13 +1,21 @@
 label beacons:
     # 这一次，我们一起
 
-    scene bg altar
+    scene bg drum
     show kei at left
     show arisu at right
     with fade
     "走过鼓楼时，凯伊看了一眼终端上的时钟。再往前，就是地图上圈出的最后一站了。"
+    scene bg stone_gate
+    show kei at left
+    show arisu at right
+    with dissolve
     k "我们到了……“锚点”的所在。"
     a "这里就是地坛……和天坛有点像，但又不太一样！"
+    scene bg platform
+    show kei at left
+    show arisu at right
+    with dissolve
     k "嗯，天坛有三层，是圆形的；地坛只有两层，是方形……这样的话，确定信标的位置就简单多了。"
     "太阳西斜，人和景物的影子都被拉得很长。凯伊没有急着布置具体的任务，她凝视着被染成金黄色的天空。"
     k "根据我们在桥上的时候听到的说法……在很久以前的这个时候，可以听到那边的钟楼和鼓楼鸣钟击鼓，"
