@@ -39,6 +39,7 @@ fs.mkdirSync(folder,{recursive:true});
     await reader.locator('#retry').click({timeout:5000});
     await reader.locator('.dialog').waitFor({timeout:5000});
     assert.equal(await reader.locator('#loading-percent').textContent(),'100%');
+    assert.equal(await probe.evaluate(()=>localStorage.getItem('bao-adventure-v1:/')),JSON.stringify({last:'ending-b',progress:{'ending-b':{done:true}}}));
     await probe.close();
     const page=await browser.newPage({offline:true,viewport:{width:390,height:844}});
     const errors=[];
@@ -61,6 +62,7 @@ fs.mkdirSync(folder,{recursive:true});
       await page.screenshot({path:path.join(folder,file+'.jpg'),quality:92,animations:'disabled'});
     };
     await snap('opening');
+    const opening=await page.locator('.line').textContent();
     await click('.dialog');
     await click('#menu');
     await snap('menu');
@@ -81,24 +83,35 @@ fs.mkdirSync(folder,{recursive:true});
     const first=await page.locator('.line').textContent();
     await page.waitForFunction(t=>document.querySelector('.line').textContent!==t,first,{timeout:8000});
     await click('#auto');
-    const last=await page.locator('.line').textContent();
+    assert.notEqual(await page.locator('.line').textContent(),opening);
     await page.reload();
     await ready();
-    assert.equal(await page.locator('.line').textContent(),last);
+    assert.equal(await page.locator('.line').textContent(),opening);
     await click('#menu');
     await click('#list');
     assert.equal(await page.locator('.chapters button').count(),8);
     await snap('contents');
     await page.locator('.chapters button').nth(1).click();
     await ready();
+    const signalOpening=await page.locator('.line').textContent();
+    await page.evaluate(()=>{settings.delay=0});
     for(let i=0;i<22;i++) await page.locator('.dialog').dispatchEvent('click');
     await snap('choice');
     assert.equal(await page.locator('.choice').count(),2);
     await page.locator('.choice').nth(1).click();
     assert.match(await page.locator('.line').textContent(),/能量轨迹/);
+    await click('#menu');
+    await click('#list');
+    await page.locator('.chapters button').nth(1).click();
+    await ready();
+    assert.equal(await page.locator('.line').textContent(),signalOpening);
+    assert.deepEqual(await page.evaluate(()=>[pos,known,answers]),[0,0,{}]);
+    await page.goto(new URL('reader.html?chapter=signal',url).href);
+    await ready();
+    await click('.dialog');
     await page.reload();
     await ready();
-    assert.match(await page.locator('.line').textContent(),/能量轨迹/);
+    assert.equal(await page.locator('.line').textContent(),signalOpening);
     await click('#menu');
     await click('#settings');
     await click('#restart');
@@ -106,7 +119,7 @@ fs.mkdirSync(folder,{recursive:true});
     const result=await page.evaluate(async()=>{
       let lines=0,stops=0,photos=new Set(),stages=[];
       for(const key of ids) {
-        await openChapter(key,true);
+        await openChapter(key);
         while(!done && lines<900) {
           if(!full)reveal();
           if(document.querySelector('.speaker').textContent!==(current.speaker||'')) throw Error('speaker '+key+pos);
@@ -125,11 +138,18 @@ fs.mkdirSync(folder,{recursive:true});
     assert.equal(result.stops,1);
     assert.equal(result.stages.length,25);
     assert.equal(await page.locator('#next').textContent(),'从序章重读');
-    await page.evaluate(()=>openChapter('beacons'));
+    const finishChapter=key=>page.evaluate(async key=>{
+      await openChapter(key);
+      if(pos!==0 || done) throw Error('Expected a fresh chapter');
+      pos=route.frames.length-1;
+      render(true);
+      advance();
+    },key);
+    await finishChapter('beacons');
     await click('#alternate');
     await ready();
     assert.match(await page.locator('#chapter').textContent(),/结局 B/);
-    await page.evaluate(()=>openChapter('ending-a'));
+    await finishChapter('ending-a');
     assert.equal(await page.locator('#next').textContent(),'从序章重读');
     await click('#next');
     await ready();
@@ -139,12 +159,20 @@ fs.mkdirSync(folder,{recursive:true});
       for(const [key,index,bg] of result.stages) {
         if(w===416 && !['9273','9389','9178'].includes(bg))continue;
         if(w===1440 && !['9273','9444','9411','9048','9389','9178'].includes(bg))continue;
-        await page.evaluate(async([key,index])=>{await openChapter(key);pos=index;done=false;render(true)},[key,index]);
+        await page.evaluate(async([key,index])=>{
+          await openChapter(key);
+          if(route.pending && index>=route.frames.length){
+            answers[route.pending.key]=0;
+            route=storyRoute(chapters[key].frames,answers);
+          }
+          pos=index;
+          render(true);
+        },[key,index]);
         await snap(w+'-'+bg);
         assert.ok(await page.locator('#warning').isHidden());
       }
     }
     assert.deepEqual(errors,[]);
-    console.log('Reader controls, resume, branching and screenshots passed.');
+    console.log('Reader controls, fresh starts, branching and screenshots passed.');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

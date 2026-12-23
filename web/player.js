@@ -9,17 +9,8 @@ const groups = {
   arona:'什亭之匣', plana:'什亭之匣', pair:'什亭之匣', rio:'研讨会',
   himari:'千年科学学园', momoi:'游戏开发部', midori:'游戏开发部'
 };
-const storageKey = 'bao-adventure-v1:' + location.pathname.replace(/reader\.html$/,new URLSearchParams(location.search).has('index')?'index.html':'');
 const settings = {size:17, delay:30, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
-let book = {progress:{},settings};
-try {
-  const old = JSON.parse(localStorage.getItem(storageKey));
-  if (old && old.progress && typeof old.progress === 'object') {
-    Object.assign(settings,old.settings);
-    book = {...old,settings};
-  }
-} catch { /* Session-only reading is available without storage. */ }
-let id, entry, route, pos, current, done, full, auto = false, clean = false, panel = '';
+let id, answers, known, route, pos, current, done, full, auto = false, clean = false, panel = '';
 let typing, timer;
 const pending = () => !done && route.pending && pos === route.frames.length-1;
 const nextId = () => id.startsWith('ending-') ? null : ids[ids.indexOf(id)+1];
@@ -27,12 +18,6 @@ const title = m => (m.no==='序' ? '序章' : m.id.startsWith('ending-') ? '结�
 function warn(text) {
   $('#warning').textContent=text;
   $('#warning').hidden=false;
-}
-function save() {
-  Object.assign(entry,{pos,done,known:Math.max(pos,entry.known)});
-  book.last=id;
-  try { localStorage.setItem(storageKey,JSON.stringify(book)); }
-  catch { warn('浏览器未允许保存进度，本次可继续阅读。'); }
 }
 // Keep only the current chapter's decoded images alive between scene changes.
 let chapterImages=[];
@@ -73,7 +58,7 @@ async function loadChapter(part) {
     clearTimeout(timeout);
   }
 }
-async function openChapter(key,restart=false) {
+async function openChapter(key) {
   clearInterval(typing);
   clearTimeout(timer);
   auto=false;
@@ -82,7 +67,7 @@ async function openChapter(key,restart=false) {
   } catch {
     $('#loading-status').textContent='素材加载失败，请重试';
     $('#retry').hidden=false;
-    $('#retry').onclick=()=>openChapter(key,restart);
+    $('#retry').onclick=()=>openChapter(key);
     return;
   }
   $('#loading').hidden=true;
@@ -90,15 +75,10 @@ async function openChapter(key,restart=false) {
   id=key;
   if(parent!==window) parent.postMessage({chapter:key},'*');
   const part=chapters[id];
-  let mark=book.progress[id];
-  if(restart || !mark || mark.revision!==part.revision) {
-    const known=mark?.revision===part.revision ? mark.known : 0;
-    mark=book.progress[id]={revision:part.revision,pos:0,known,answers:{}};
-  }
-  entry=mark;
-  route=storyRoute(part.frames,entry.answers);
-  pos=Math.max(0,Math.min(entry.pos,route.frames.length-1));
-  done=!!entry.done && !route.pending;
+  answers={};
+  known=pos=0;
+  done=false;
+  route=storyRoute(part.frames,answers);
   auto=false;
   panel='';
   clean=false;
@@ -133,7 +113,7 @@ function controls() {
   $('#auto').disabled=!!pending();
   $('#auto').classList.toggle('lit',auto);
   $('#auto').setAttribute('aria-pressed',String(auto));
-  $('#skip').disabled=entry.known<=pos || !!pending();
+  $('#skip').disabled=known<=pos || !!pending();
   $('.menu-scrim').hidden=panel!=='menu';
   $('.reader-overlay').hidden=!panel || panel==='menu';
   $('.backlog').hidden=panel!=='log';
@@ -191,8 +171,8 @@ function render(instant=false) {
   if(pending()) route.pending.labels.forEach((label,i)=>{
     button(stack,'choice','“'+label+'”',()=>{
       if(panel || !pending()) return;
-      entry.answers[route.pending.key]=i;
-      route=storyRoute(chapters[id].frames,entry.answers);
+      answers[route.pending.key]=i;
+      route=storyRoute(chapters[id].frames,answers);
       pos++;
       render();
     });
@@ -204,7 +184,7 @@ function render(instant=false) {
     $('#alternate').hidden=!chooseEnding;
     $('#next').textContent=chooseEnding?'结局 A':nextId()?'阅读下一章':'从序章重读';
   }
-  save();
+  known=Math.max(known,pos);
   if(instant || done || pending() || settings.reduced || !settings.delay) reveal();
   else {
     const chars=Array.from(current.text);
@@ -253,11 +233,10 @@ function openPanel(name) {
     list.replaceChildren();
     for(const key of ids) {
       const meta=chapters[key].meta;
-      const mark=book.progress[key];
-      const row=button(list,'backlog-line'+(id===key?' current':''),title(meta),()=>openChapter(key,mark?.done));
+      const row=button(list,'backlog-line'+(id===key?' current':''),title(meta),()=>openChapter(key));
       const sub=document.createElement('span');
       sub.className='chapter-sub';
-      sub.textContent=(mark?.done?'已读完 · ':mark?.pos?'继续阅读 · ':'')+meta.description;
+      sub.textContent=meta.description;
       row.append(sub);
     }
   }
@@ -265,7 +244,7 @@ function openPanel(name) {
     $('.text-sizes').replaceChildren();
     for(const size of [15,17,20]) {
       button($('.text-sizes'),'size-option'+(size===settings.size?' selected':''),String(size),()=>{
-        settings.size=size; save(); openPanel('settings');
+        settings.size=size; openPanel('settings');
       });
     }
     $('#speed').value=settings.delay;
@@ -278,16 +257,16 @@ function openPanel(name) {
 $('#speed').oninput=e=>{
   settings.delay=Number(e.target.value);
   $('#delay').textContent=settings.delay+' ms';
-  save();
+
 };
-$('#motion').onchange=e=>{settings.reduced=e.target.checked; controls(); save();};
-$('#restart').onclick=()=>openChapter(id,true);
+$('#motion').onchange=e=>{settings.reduced=e.target.checked; controls();};
+$('#restart').onclick=()=>openChapter(id);
 $('#auto').onclick=()=>{panel='';auto=!auto;controls();};
 $('#menu').onclick=()=>openPanel(panel?'':'menu');
 $('#hide').onclick=()=>{auto=false;panel='';clean=true;render(true);};
-$('#skip').onclick=()=>{panel='';pos=Math.min(entry.known+1,route.frames.length-1);render();};
-$('#alternate').onclick=()=>openChapter('ending-b',true);
-$('#next').onclick=()=>openChapter(nextId()||ids[0],true);
+$('#skip').onclick=()=>{panel='';pos=Math.min(known+1,route.frames.length-1);render();};
+$('#alternate').onclick=()=>openChapter('ending-b');
+$('#next').onclick=()=>openChapter(nextId()||ids[0]);
 $('#directory').onclick=()=>openPanel('list');
 for(const key of ['log','settings','list']) $('#'+key).onclick=()=>openPanel(key);
 $('.menu-scrim').onclick=$('.panel-close').onclick=()=>openPanel('');
@@ -307,6 +286,5 @@ addEventListener('keydown',e=>{
   }
 });
 const start=new URLSearchParams(location.search).get('chapter');
-const initial=ids.includes(start)?start:ids.includes(book.last)?book.last:ids[0];
-openChapter(initial,!!book.progress[initial]?.done);
+openChapter(ids.includes(start)?start:ids[0]);
 if(parent!==window) document.querySelector('#home').onclick=e=>{e.preventDefault();parent.postMessage({home:true},'*');};

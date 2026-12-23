@@ -37,6 +37,7 @@ const chapter=new URLSearchParams(location.search).get('chapter');
 const valid=id=>directory.some(item=>item.id===id);
 if(valid(chapter)){
   document.body.className='reading';
+  addEventListener('pageshow',event=>{if(event.persisted) location.reload()});
   const frame=document.createElement('iframe');
   frame.title='勇者日志';
   function resize(){
@@ -58,7 +59,7 @@ if(valid(chapter)){
     document.title=directory.find(c=>c.id===id).title+' · 勇者日志';
     if(location.protocol!=='file:')history.replaceState(null,'','?chapter='+id);
   });
-  frame.src='reader.html?chapter='+chapter+(location.pathname.endsWith('index.html')?'&index=1':'');
+  frame.src='reader.html?chapter='+chapter;
   document.body.append(frame);
   frame.addEventListener('load',()=>frame.focus());
 }else{
