@@ -33,11 +33,10 @@
     <section class="reader-menu" aria-label="剧情菜单">
       <div class="menu-heading">
         <div class="split"><div class="menu-title" id="chapter"></div><a href="./index.html" target="_parent" id="home">首页</a></div>
-        <div class="split"><div class="reader-progress"><div class="read-percent"></div></div><span class="fraction"></span></div>
+        <div class="split"><input id="seek" type="range" min="1" step="1" aria-label="跳转到本章第几句"><output for="seek" class="fraction"></output></div>
       </div>
       <div class="reader-tools">
         <button class="reader-tool" id="log"><img class="tool-image" src="icons/log.svg" alt="">回看</button>
-        <button class="reader-tool menu-skip" id="skip"><img class="tool-image" src="icons/skip.svg" alt="">跳过已读</button>
         <button class="reader-tool" id="hide"><img class="tool-image" src="icons/eye.svg" alt="">隐藏</button>
         <button class="reader-tool" id="settings"><img class="tool-image" src="icons/settings.svg" alt="">设置</button>
         <button class="reader-tool menu-return" id="list"><span class="return-icon"></span>章节目录</button>

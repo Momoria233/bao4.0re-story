@@ -10,7 +10,7 @@ const groups = {
   himari:'千年科学学园', momoi:'游戏开发部', midori:'游戏开发部'
 };
 const settings = {size:17, delay:30, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
-let id, answers, known, route, pos, current, done, full, auto = false, clean = false, panel = '';
+let id, answers, route, pos, current, done, full, auto = false, clean = false, panel = '';
 let typing, timer;
 const pending = () => !done && route.pending && pos === route.frames.length-1;
 const nextId = () => id.startsWith('ending-') ? null : ids[ids.indexOf(id)+1];
@@ -76,7 +76,7 @@ async function openChapter(key) {
   if(parent!==window) parent.postMessage({chapter:key},'*');
   const part=chapters[id];
   answers={};
-  known=pos=0;
+  pos=0;
   done=false;
   route=storyRoute(part.frames,answers);
   auto=false;
@@ -104,7 +104,7 @@ function schedule() {
 }
 function controls() {
   root.classList.toggle('clean',clean);
-  root.classList.toggle('choosing',!!pending());
+  root.classList.toggle('choosing',!!pending() && !panel);
   root.classList.toggle('reduced',settings.reduced);
   root.style.setProperty('--line-size',settings.size+'px');
   $('.reader-header').classList.toggle('menu-open',panel==='menu');
@@ -113,7 +113,6 @@ function controls() {
   $('#auto').disabled=!!pending();
   $('#auto').classList.toggle('lit',auto);
   $('#auto').setAttribute('aria-pressed',String(auto));
-  $('#skip').disabled=known<=pos || !!pending();
   $('.menu-scrim').hidden=panel!=='menu';
   $('.reader-overlay').hidden=!panel || panel==='menu';
   $('.backlog').hidden=panel!=='log';
@@ -124,7 +123,9 @@ function controls() {
   $('.advance').hidden=!full || !!pending() || !!panel;
   $('.choices').hidden=!pending();
   $('.fraction').textContent=(pos+1)+' / '+route.total;
-  $('.read-percent').style.width=((pos+1)*100/route.total)+'%';
+  seek.max=route.total;
+  seek.value=pos+1;
+  seek.setAttribute('aria-valuetext','第 '+(pos+1)+' 句，共 '+route.total+' 句');
   layout();
   schedule();
 }
@@ -171,6 +172,11 @@ function render(instant=false) {
   if(pending()) route.pending.labels.forEach((label,i)=>{
     button(stack,'choice','“'+label+'”',()=>{
       if(panel || !pending()) return;
+      // Keep earlier preview choices when answering a later question.
+      for(const [key,scene] of chapters[id].frames.entries()) {
+        if(key>=route.pending.key) break;
+        if(scene.options) answers[key]??=0;
+      }
       answers[route.pending.key]=i;
       route=storyRoute(chapters[id].frames,answers);
       pos++;
@@ -184,7 +190,6 @@ function render(instant=false) {
     $('#alternate').hidden=!chooseEnding;
     $('#next').textContent=chooseEnding?'结局 A':nextId()?'阅读下一章':'从序章重读';
   }
-  known=Math.max(known,pos);
   if(instant || done || pending() || settings.reduced || !settings.delay) reveal();
   else {
     const chars=Array.from(current.text);
@@ -264,7 +269,22 @@ $('#restart').onclick=()=>openChapter(id);
 $('#auto').onclick=()=>{panel='';auto=!auto;controls();};
 $('#menu').onclick=()=>openPanel(panel?'':'menu');
 $('#hide').onclick=()=>{auto=false;panel='';clean=true;render(true);};
-$('#skip').onclick=()=>{panel='';pos=Math.min(known+1,route.frames.length-1);render();};
+const seek=$('#seek');
+seek.oninput=()=>{
+  auto=false;
+  const target=Number(seek.value)-1;
+  // Replay only choices before the target. Seeking back to a question reopens it.
+  const source=chapters[id].frames;
+  const preview={};
+  route=storyRoute(source,preview);
+  while(route.pending && target>=route.frames.length) {
+    const key=route.pending.key;
+    preview[key]=answers[key]??0;
+    route=storyRoute(source,preview);
+  }
+  pos=Math.min(target,route.frames.length-1);
+  render(true);
+};
 $('#alternate').onclick=()=>openChapter('ending-b');
 $('#next').onclick=()=>openChapter(nextId()||ids[0]);
 $('#directory').onclick=()=>openPanel('list');

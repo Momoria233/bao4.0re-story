@@ -58,7 +58,7 @@
 }
 .reader-menu {
   position:absolute; top:52px; right:0; width:min(306px,calc(100vw - var(--controls-right) - 14px));
-  height:min(226px,calc(100vh - var(--controls-top) - var(--foot) - 60px));
+  height:min(202px,calc(100vh - var(--controls-top) - var(--foot) - 60px));
   visibility:hidden; pointer-events:none; opacity:0; transform:translateY(-12px);
   transition:transform 175ms cubic-bezier(.2,.76,.28,1),opacity 125ms ease-out,visibility 0s 175ms;
 }
@@ -78,9 +78,9 @@
   content:""; display:inline-block; width:4px; height:14px; margin:0 13px 0 2px;
   transform:skewX(-14deg); background:#ffe359; box-shadow:6px 0 #68dfff; vertical-align:-1px;
 }
-.reader-progress { flex:1; height:4px; transform:skewX(-15deg); background:rgba(204,236,255,.27); }
-.read-percent { height:100%; min-width:3px; background:#64e6ff; }
-.fraction { color:#c2f2ff; font-size:15px; line-height:20px; }
+#seek { flex:1; min-width:0; height:40px; margin:0; cursor:pointer; touch-action:none; accent-color:#70e4ff; }
+#seek:focus-visible { outline:2px solid #fff; outline-offset:1px; }
+.fraction { color:#c2f2ff; font-size:15px; line-height:20px; font-variant-numeric:tabular-nums; min-width:9ch; text-align:right; }
 .reader-tools { display:grid; grid-template-columns:1fr 1fr; gap:7px 10px; padding:10px 14px 12px; }
 .reader-tools .reader-tool,.text-sizes .size-option {
   display:flex; align-items:center; justify-content:center; gap:8px; transform:skewX(-8deg);
@@ -93,7 +93,7 @@
 .reader-tools .reader-tool.inactive { color:#637f96; background:#d8e6ef; border-color:#dcebf4; box-shadow:none; opacity:.85; }
 .inactive .tool-image { opacity:.7; }
 .reader-tools .menu-return {
-  grid-column:1 / -1; color:#fff; border-color:#496c88;
+  color:#fff; border-color:#496c88;
   background:linear-gradient(126deg,transparent 78%,#486c88 78%,#486c88 88%,transparent 88%),#335571;
   box-shadow:0 2px 0 #203d58;
 }
@@ -216,7 +216,7 @@
   .reader-menu {
     top:auto; right:auto; left:0; bottom:calc(var(--dock-size) - var(--foot) + 12px);
     width:min(340px,calc(100vw - var(--side) * 2));
-    height:min(226px,calc(100vh - var(--dock-size) - var(--controls-top) - 62px));
+    height:min(202px,calc(100vh - var(--dock-size) - var(--controls-top) - 62px));
     transform:translateY(12px);
   }
   .dialog-scroll { height:calc(var(--dock-size) - var(--foot) - var(--voice-size) * 1.74 - 66px); }
@@ -229,12 +229,10 @@
 @media (max-height:640px) and (orientation:portrait) {
   .actor,.solo .actor { top:19.2%; }
   .choices { bottom:calc(var(--dock-size) + 2vh); }
-  .reader-menu { height:min(152px,calc(100vh - var(--dock-size) - var(--controls-top) - 62px)); }
+  .reader-menu { height:min(190px,calc(100vh - var(--dock-size) - var(--controls-top) - 62px)); }
   .menu-heading { padding:1px 12px; }
-  .reader-tools { grid-template-columns:repeat(6,1fr); gap:6px 8px; padding:6px 10px; }
-  .reader-tools .reader-tool { grid-column:span 2; font-size:14px; gap:4px; }
-  .reader-tools .menu-skip { grid-column:1 / 4; grid-row:2; }
-  .reader-tools .menu-return { grid-column:4 / 7; grid-row:2; }
+  .reader-tools { gap:6px 8px; padding:6px 10px; }
+  .reader-tools .reader-tool { font-size:14px; gap:4px; }
   .tool-image { width:18px; height:18px; }
 }
 @media (max-height:540px) and (orientation:portrait) {

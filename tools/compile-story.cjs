@@ -225,8 +225,8 @@ function buildSite(root) {
       for (const actor of frame.figures) actor.src=publish(actor.src);
     }
   }
-  for (const file of ['reader.html','cover.webp','player.js','reader.css','framing.css','site.css',
-    'icons/log.svg','icons/skip.svg','icons/eye.svg','icons/settings.svg']) copy(path.join(web,file),file);
+  for (const file of ['reader.html','player.js','reader.css','framing.css','site.css',
+    'icons/log.svg','icons/eye.svg','icons/settings.svg']) copy(path.join(web,file),file);
   const directory=Object.entries(compiled.output).map(([id,{meta}])=>({id,no:meta.no,title:meta.title}));
   const home=fs.readFileSync(path.join(web,'index.html'),'utf8');
   fs.writeFileSync(path.join(dist,'index.html'),home.replace('/*DIRECTORY*/',()=>JSON.stringify(directory).replaceAll('<','\\u003c')));
