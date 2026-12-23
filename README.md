@@ -15,6 +15,8 @@ npm test
 
 ## 接入网站
 
+[在线预览](https://shioiro.cloud/bao4-story-preview/) 单独部署。推送到 main 后，[前端同步任务](https://github.com/Momoria233/4.0mp-frontend/actions/workflows/sync-story.yml) 定时检查版本并编译小程序剧情，测试通过后更新前端 main。
+
 只发布生成的 `dist/` 内容，保持目录结构。支持子路径，网页无需联网获取字体、素材或脚本。例如放在 `/story/` 后，可直接访问该路径，也可以全屏嵌入。
 
 ```html
