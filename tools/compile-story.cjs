@@ -198,6 +198,8 @@ function buildSite(root) {
   const figureVersions = path.join(root,'story/assets/mobile/figure');
   const hashes = dir => JSON.parse(fs.readFileSync(path.join(dir,'sources.json'),'utf8'));
   const versions = {...hashes(photoVersions),...hashes(figureVersions)};
+  const preview=path.join(root,'story/assets/preview');
+  const light=hashes(preview);
   function publish(file) {
     if(!file || !file.startsWith('assets/')) return file;
     if(published.has(file)) return published.get(file);
@@ -205,10 +207,14 @@ function buildSite(root) {
     const photo=/^\d+\.jpg$/.test(name);
     const master=photo ? path.join(photos,name) : compiled.assets.get(file.slice('assets/'.length));
     const webp=path.join(photo?photoVersions:figureVersions,path.parse(name).name+'.webp');
-    const optimized=fs.existsSync(webp) && versions[name]===
-      createHash('sha256').update(fs.readFileSync(master)).digest('hex');
-    const dest=optimized ? file.replace(/\.(jpg|png)$/,'.webp') : file;
-    copy(optimized ? webp : master,dest);
+    const digest=createHash('sha256').update(fs.readFileSync(master)).digest('hex');
+    const small=path.join(preview,path.parse(name).name+'.webp');
+    const optimized=light[name]===digest && fs.existsSync(small) ? small :
+      versions[name]===digest && fs.existsSync(webp) ? webp : null;
+    const target=optimized ? file.replace(/\.(jpg|png)$/,'.webp') : file;
+    const signature=createHash('sha256').update(fs.readFileSync(optimized || master)).digest('hex').slice(0,12);
+    const dest=target.replace('assets/','assets/'+signature+'/');
+    copy(optimized || master,dest);
     published.set(file,dest);
     published.set(dest,dest);
     return dest;
@@ -219,8 +225,11 @@ function buildSite(root) {
       for (const actor of frame.figures) actor.src=publish(actor.src);
     }
   }
-  for (const file of ['index.html','player.js','reader.css','framing.css','site.css',
+  for (const file of ['reader.html','cover.webp','player.js','reader.css','framing.css','site.css',
     'icons/log.svg','icons/skip.svg','icons/eye.svg','icons/settings.svg']) copy(path.join(web,file),file);
+  const directory=Object.entries(compiled.output).map(([id,{meta}])=>({id,no:meta.no,title:meta.title}));
+  const home=fs.readFileSync(path.join(web,'index.html'),'utf8');
+  fs.writeFileSync(path.join(dist,'index.html'),home.replace('/*DIRECTORY*/',()=>JSON.stringify(directory).replaceAll('<','\\u003c')));
   // Classic scripts also work when opening dist/index.html directly from disk.
   const wrap = file => '(()=>{const module={};\n'+fs.readFileSync(path.join(web,file),'utf8')+'\nreturn module.exports;})()';
   const script = 'const chapters = '+JSON.stringify(compiled.output)+';\n'+

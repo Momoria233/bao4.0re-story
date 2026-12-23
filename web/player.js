@@ -9,7 +9,7 @@ const groups = {
   arona:'什亭之匣', plana:'什亭之匣', pair:'什亭之匣', rio:'研讨会',
   himari:'千年科学学园', momoi:'游戏开发部', midori:'游戏开发部'
 };
-const storageKey = 'bao-adventure-v1:' + location.pathname;
+const storageKey = 'bao-adventure-v1:' + location.pathname.replace(/reader\.html$/,new URLSearchParams(location.search).has('index')?'index.html':'');
 const settings = {size:17, delay:30, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
 let book = {progress:{},settings};
 try {
@@ -36,6 +36,7 @@ function save() {
 }
 function openChapter(key,restart=false) {
   id=key;
+  if(parent!==window) parent.postMessage({chapter:key},'*');
   const part=chapters[id];
   let mark=book.progress[id];
   if(restart || !mark || mark.revision!==part.revision) {
@@ -165,6 +166,7 @@ function render(instant=false) {
   if(future && future.background!==preload.getAttribute('src')) preload.src=future.background;
 }
 const preload=new Image();
+preload.fetchPriority='low';
 function advance() {
   if(panel || done) return;
   if(clean) { clean=false; render(true); return; }
@@ -249,4 +251,6 @@ addEventListener('keydown',e=>{
   }
 });
 const start=new URLSearchParams(location.search).get('chapter');
-openChapter(ids.includes(start)?start:ids.includes(book.last)?book.last:ids[0]);
+const initial=ids.includes(start)?start:ids.includes(book.last)?book.last:ids[0];
+openChapter(initial,!!book.progress[initial]?.done);
+if(parent!==window) document.querySelector('#home').onclick=e=>{e.preventDefault();parent.postMessage({home:true},'*');};

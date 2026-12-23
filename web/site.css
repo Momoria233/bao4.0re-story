@@ -40,3 +40,5 @@ img { display:block; user-select:none; pointer-events:none; }
   .reader-panel-header { margin-inline:-10px; }
   .reader-option { gap:4px; }
 }
+
+#home{color:#fff;text-underline-offset:3px;white-space:nowrap;font-size:14px;padding:6px}

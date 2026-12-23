@@ -16,6 +16,13 @@ fs.mkdirSync(folder,{recursive:true});
     page.on('requestfailed',r=>{if(!/ABORTED/.test(r.failure().errorText))errors.push(r.url())});
     page.setDefaultTimeout(4500);
     await page.goto(url);
+    assert.equal(await page.locator('nav a').count(),7);
+    await page.screenshot({path:path.join(folder,'home.png')});
+    await page.locator('nav a').nth(2).click();
+    await page.frameLocator('iframe').locator('.dialog').waitFor();
+    const box=await page.locator('iframe').boundingBox();
+    assert.ok(box.height>box.width);
+    await page.goto(new URL('reader.html',url).href);
     const click=s=>page.locator(s).click();
     const snap=async file=>{
       await page.evaluate(async()=>{await Promise.all([...document.images].map(el=>el.decode()));await document.fonts.ready;});
