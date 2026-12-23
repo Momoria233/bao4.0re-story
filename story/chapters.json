@@ -56,7 +56,8 @@
       "title": "还没有到最后一页",
       "description": "错过返程窗口后，翻开新的一页。",
       "file": "ending_b.rpy",
-      "internal": true
+      "internal": true,
+      "web": true
     }
   ]
 }

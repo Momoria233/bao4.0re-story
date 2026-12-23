@@ -153,7 +153,7 @@ function compileScene(source, filename, defs, asset, label = path.parse(filename
   return { revision:createHash('sha256').update(JSON.stringify(frames)).digest('hex').slice(0,12), frames };
 }
 
-function build(root) {
+function build(root, {webPreview=false}={}) {
   const source = path.join(root,'story/game');
 
   const { title, chapters } = JSON.parse(fs.readFileSync(path.join(root,'story/chapters.json'),'utf8'));
@@ -172,19 +172,19 @@ function build(root) {
   }
   const defs = definitions(fs.readFileSync(path.join(source,'script.rpy'),'utf8'),asset);
   const output = {};
-  for (const {id,file,no,title:chapterTitle,description,internal} of chapters) {
+  for (const {id,file,no,title:chapterTitle,description,internal,web} of chapters) {
     assert.match(file,/^[a-z]\w*\.rpy$/,'章节文件名不正确');
     assert.ok(!Object.hasOwn(output,id) && /^[a-z][\w-]*$/.test(id),'章节 ID 重复或无效 ' + id);
     const scene = fs.readFileSync(path.join(source,'scene',file),'utf8');
     const compiled = compileScene(scene,file,defs,asset);
-    if (!internal) output[id] = { meta:{id,no,title:chapterTitle,description,storyTitle:title}, ...compiled };
+    if (!internal || (webPreview && web===true)) output[id] = { meta:{id,no,title:chapterTitle,description,storyTitle:title}, ...compiled };
   }
   for (const id of ['arrival','signal','ending-a']) assert.ok(output[id],'缺少活动章节 ' + id);
   return { title, chapters, assets, output };
 }
 
 function buildSite(root) {
-  const compiled = build(root);
+  const compiled = build(root,{webPreview:true});
   const web = path.join(root,'web');
   const dist = path.join(root,'dist');
   const copy = (from,name) => {

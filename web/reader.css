@@ -144,6 +144,7 @@
   display:flex; align-items:baseline; gap:.45em; padding:0 2px 7px;
   font-size:var(--voice-size); line-height:1.3; border-bottom:1px solid rgba(226,243,255,.45);
 }
+.speaker:empty { min-height:1.3em; }
 .speaker { color:#fff; font-size:1.33em; font-weight:700; }
 .affiliation { color:#80d4ff; font-size:.94em; font-weight:650; }
 .dialog-scroll { display:block; margin-top:8px; height:calc(var(--dock-size) - var(--foot) - var(--voice-size) * 1.74 - 50px); }

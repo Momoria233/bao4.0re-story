@@ -8,13 +8,16 @@ const {framing,compose} = require('../web/framing');
 const root = path.resolve(__dirname,'..');
 const {output,assets,chapters} = build(root);
 
-test('Internal chapters and retired images stay out of the public reader',()=>{
+test('Web preview offers ending B while the mini program keeps only A',()=>{
   assert.equal(chapters.length,8);
   assert.deepEqual(Object.keys(output),['arrival','signal','palace','hill','lake','beacons','ending-a']);
   assert.ok(!Array.from(assets.keys()).some(name=>name.includes('journal')));
   const result=buildSite(root);
   const body=fs.readFileSync(path.join(root,'dist/story.js'),'utf8');
-  assert.doesNotMatch(body,/ending-b|还没有到最后一页|journal|我们还在一起，故事就还可以继续/);
+  assert.doesNotMatch(body,/journal/);
+  assert.ok(result.output['ending-b']);
+  assert.match(result.output['ending-b'].frames.at(-1).text,/我们还在一起，故事就还可以继续/);
+  assert.match(fs.readFileSync(path.join(root,'dist/index.html'),'utf8'),/还没有到最后一页/);
   for(const chapter of Object.values(result.output)) for(const f of chapter.frames) {
     for(const file of [f.background,...f.figures.map(a=>a.src)]) {
       assert.ok(file.startsWith('assets/'));

@@ -20,7 +20,9 @@ img { display:block; user-select:none; pointer-events:none; }
 .chapter-sub { display:block; color:#5d7289; font-size:14px; }
 .restart,.finish-actions button { padding:10px 16px; background:white; font-weight:700; border-radius:4px; color:#23415c; }
 .finish-actions { justify-content:center; }
-#next { background:#fff080; }
+#next,#alternate { background:#fff080; }
+.finish-actions { flex-wrap:wrap; gap:8px; }
+.finish-actions button { padding-inline:12px; }
 #warning { position:absolute; top:12%; left:5%; background:#6d1830; padding:8px 12px; border-radius:4px; z-index:5; }
 #speed { width:36%; }
 .clean .reader-header,.clean .reader-dock,.clean .choices { display:none; }

@@ -22,8 +22,8 @@ try {
 let id, entry, route, pos, current, done, full, auto = false, clean = false, panel = '';
 let typing, timer;
 const pending = () => !done && route.pending && pos === route.frames.length-1;
-const nextId = () => ids[ids.indexOf(id)+1];
-const title = m => (m.no==='序' ? '序章' : m.no==='A' ? '结局 A' : '第 '+m.no+' 幕')+'　'+m.title;
+const nextId = () => id.startsWith('ending-') ? null : ids[ids.indexOf(id)+1];
+const title = m => (m.no==='序' ? '序章' : m.id.startsWith('ending-') ? '结局 '+m.no : '第 '+m.no+' 幕')+'　'+m.title;
 function warn(text) {
   $('#warning').textContent=text;
   $('#warning').hidden=false;
@@ -130,7 +130,7 @@ function render(instant=false) {
     void stage.offsetWidth;
     stage.classList.add(current.transition);
   }
-  $('.speaker').textContent=current.speaker||'旁白';
+  $('.speaker').textContent=current.speaker||'';
   $('.affiliation').textContent=groups[current.actor]||'';
   $('.dialog-scroll').scrollTop=0;
   const stack=$('.choice-stack');
@@ -147,7 +147,9 @@ function render(instant=false) {
   if(done) {
     $('.finish-title').textContent=chapters[id].meta.title;
     $('.finish-caption').textContent=nextId()?'本章完':'全篇完';
-    $('#next').textContent=nextId()?'阅读下一章':'从序章重读';
+    const chooseEnding=id==='beacons' && ids.includes('ending-b');
+    $('#alternate').hidden=!chooseEnding;
+    $('#next').textContent=chooseEnding?'结局 A':nextId()?'阅读下一章':'从序章重读';
   }
   save();
   if(instant || done || pending() || settings.reduced || !settings.delay) reveal();
@@ -188,10 +190,13 @@ function openPanel(name) {
       const row=button(list,'backlog-line'+(i===pos?' current':''),'',()=>{
         panel=''; auto=false; pos=i; render(true);
       });
-      const who=document.createElement('span');
-      who.className='log-name';
-      who.textContent=frame.speaker||'旁白';
-      row.append(who,document.createElement('br'),frame.text+(frame.answer?'\n选择了「'+frame.answer+'」':''));
+      if(frame.speaker) {
+        const who=document.createElement('span');
+        who.className='log-name';
+        who.textContent=frame.speaker;
+        row.append(who,document.createElement('br'));
+      }
+      row.append(frame.text+(frame.answer?'\n选择了「'+frame.answer+'」':''));
     });
   }
   if(name==='list') {
@@ -232,6 +237,7 @@ $('#auto').onclick=()=>{panel='';auto=!auto;controls();};
 $('#menu').onclick=()=>openPanel(panel?'':'menu');
 $('#hide').onclick=()=>{auto=false;panel='';clean=true;render(true);};
 $('#skip').onclick=()=>{panel='';pos=Math.min(entry.known+1,route.frames.length-1);render();};
+$('#alternate').onclick=()=>openChapter('ending-b',true);
 $('#next').onclick=()=>openChapter(nextId()||ids[0],true);
 $('#directory').onclick=()=>openPanel('list');
 for(const key of ['log','settings','list']) $('#'+key).onclick=()=>openPanel(key);

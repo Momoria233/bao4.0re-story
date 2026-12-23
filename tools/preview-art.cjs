@@ -3,7 +3,7 @@ const path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const root=path.resolve(__dirname,'..');
-const {output,assets}=require('./compile-story.cjs').build(root);
+const {output,assets}=require('./compile-story.cjs').build(root,{webPreview:true});
 const dir=path.join(root,'story/assets/preview');
 fs.mkdirSync(dir,{recursive:true});
 const files=new Set();
