@@ -12,7 +12,15 @@
 <script defer src="player.js"></script>
 </head>
 <body>
-<main class="reader" aria-label="勇者日志">
+<section id="loading" aria-label="章节加载">
+  <div>
+    <h1 id="loading-title">勇者日志</h1>
+    <progress id="loading-bar" aria-label="本章素材" value="0" max="100"></progress>
+    <div class="split"><span id="loading-status" role="status">正在加载</span><span id="loading-percent">0%</span></div>
+    <button hidden id="retry">重新加载</button>
+  </div>
+</section>
+<main hidden class="reader" aria-label="勇者日志">
   <div class="reader-stage">
     <img fetchpriority="high" class="reader-bg" alt="">
     <div class="photo-shade"></div>

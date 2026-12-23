@@ -19,7 +19,6 @@ nav a{display:flex;align-items:center;gap:12px;border-top:1px solid #1434511c;mi
 nav a:after{content:"›";color:#738a9c;font:24px Georgia;margin-left:auto}
 nav a:hover,nav a:focus-visible{color:#b04432;background:#efece4}
 b{color:#64798a;font:italic 17px Georgia;text-align:center;width:32px}
-em{font:12px sans-serif;color:#b04432}
 [hidden]{display:none!important}
 body.reading{overflow:hidden}
 iframe{display:block;border:0;background:#132d47;position:fixed;top:50%;left:50%;transform-origin:center;box-shadow:0 16px 80px #0006;outline:1px solid #fff3}
@@ -63,21 +62,12 @@ if(valid(chapter)){
   document.body.append(frame);
   frame.addEventListener('load',()=>frame.focus());
 }else{
-  addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-  let book;
-  try{book=JSON.parse(localStorage.getItem('bao-adventure-v1:'+location.pathname))}catch{}
   for(const {id,no,title} of directory){
     const a=document.createElement('a');
     a.href='?chapter='+id;
     const number=document.createElement('b');
     number.textContent=no;
     a.append(number,title);
-    const mark=book?.progress?.[id];
-    if(mark){
-      const state=document.createElement('em');
-      state.textContent=mark.done?'已读':book.last===id?'继续':'在读';
-      a.append(state);
-    }
     document.querySelector('nav').append(a);
   }
   document.querySelector('main').hidden=false;

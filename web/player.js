@@ -34,7 +34,59 @@ function save() {
   try { localStorage.setItem(storageKey,JSON.stringify(book)); }
   catch { warn('浏览器未允许保存进度，本次可继续阅读。'); }
 }
-function openChapter(key,restart=false) {
+// Keep only the current chapter's decoded images alive between scene changes.
+let chapterImages=[];
+async function loadChapter(part) {
+  const urls=new Set();
+  for(const frame of part.frames) {
+    if(frame.background) urls.add(frame.background);
+    for(const actor of frame.figures) urls.add(actor.src);
+  }
+  const bar=$('#loading-bar');
+  bar.max=urls.size;
+  bar.value=0;
+  $('#loading-percent').textContent='0%';
+  $('#loading-title').textContent=title(part.meta);
+  $('#loading-status').textContent='正在加载';
+  $('#retry').hidden=true;
+  $('#loading').hidden=false;
+  root.hidden=true;
+  chapterImages=[];
+  let active=true, timeout;
+  try {
+    const images=Array.from(urls,async url=>{
+      const image=new Image();
+      image.src=url;
+      await image.decode();
+      if(active) {
+        bar.value++;
+        $('#loading-percent').textContent=Math.floor(100*bar.value/bar.max)+'%';
+      }
+      return image;
+    });
+    chapterImages=await Promise.race([
+      Promise.all(images),
+      new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('timeout')),45000);})
+    ]);
+  } finally {
+    active=false;
+    clearTimeout(timeout);
+  }
+}
+async function openChapter(key,restart=false) {
+  clearInterval(typing);
+  clearTimeout(timer);
+  auto=false;
+  try {
+    await loadChapter(chapters[key]);
+  } catch {
+    $('#loading-status').textContent='素材加载失败，请重试';
+    $('#retry').hidden=false;
+    $('#retry').onclick=()=>openChapter(key,restart);
+    return;
+  }
+  $('#loading').hidden=true;
+  root.hidden=false;
   id=key;
   if(parent!==window) parent.postMessage({chapter:key},'*');
   const part=chapters[id];
@@ -55,6 +107,7 @@ function openChapter(key,restart=false) {
   render(true);
 }
 function layout() {
+  if(root.hidden) return;
   const key=current.background.split('/').pop().split('.')[0];
   const framed=!!framing[key] && !clean;
   stage.classList.toggle('photo-stage',framed);
@@ -164,11 +217,7 @@ function render(instant=false) {
       if(offset>=chars.length) reveal();
     },settings.delay);
   }
-  const future=route.frames.slice(pos+1).find(f=>f.background!==current.background);
-  if(future && future.background!==preload.getAttribute('src')) preload.src=future.background;
 }
-const preload=new Image();
-preload.fetchPriority='low';
 function advance() {
   if(panel || done) return;
   if(clean) { clean=false; render(true); return; }
@@ -248,6 +297,7 @@ root.addEventListener('error',e=>{if(e.target.tagName==='IMG')warn('画面加载
 addEventListener('resize',layout);
 document.addEventListener('visibilitychange',schedule);
 addEventListener('keydown',e=>{
+  if(root.hidden) return;
   if(e.key==='Escape') {
     if(clean) advance();
     else if(!done || panel)openPanel(panel?'':'menu');
