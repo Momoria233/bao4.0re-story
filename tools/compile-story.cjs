@@ -183,6 +183,13 @@ function build(root, {webPreview=false}={}) {
   return { title, chapters, assets, output };
 }
 
+// Ren'Py uses 3:2 JPEGs. The web and WeChat readers crop the full source.
+function readerSource(root,name,file) {
+  if (name==='steel.jpg') return path.join(root,'story/assets/artwork/steel.png');
+  if (/^\d+\.jpg$/.test(name)) return path.join(root,'story/assets/photos',name);
+  return file;
+}
+
 function buildSite(root) {
   const compiled = build(root,{webPreview:true});
   const web = path.join(root,'web');
@@ -193,7 +200,6 @@ function buildSite(root) {
     fs.copyFileSync(from,target);
   };
   const published = new Map();
-  const photos = path.join(root,'story/assets/photos');
   const photoVersions = path.join(root,'story/assets/web');
   const figureVersions = path.join(root,'story/assets/mobile/figure');
   const hashes = dir => JSON.parse(fs.readFileSync(path.join(dir,'sources.json'),'utf8'));
@@ -205,13 +211,13 @@ function buildSite(root) {
     if(published.has(file)) return published.get(file);
     const name=path.basename(file);
     const photo=/^\d+\.jpg$/.test(name);
-    const master=photo ? path.join(photos,name) : compiled.assets.get(file.slice('assets/'.length));
+    const master=readerSource(root,name,compiled.assets.get(file.slice('assets/'.length)));
     const webp=path.join(photo?photoVersions:figureVersions,path.parse(name).name+'.webp');
     const digest=createHash('sha256').update(fs.readFileSync(master)).digest('hex');
     const small=path.join(preview,path.parse(name).name+'.webp');
     const optimized=light[name]===digest && fs.existsSync(small) ? small :
       versions[name]===digest && fs.existsSync(webp) ? webp : null;
-    const target=optimized ? file.replace(/\.(jpg|png)$/,'.webp') : file;
+    const target=optimized ? file.replace(/\.(jpg|png)$/,'.webp') : file.replace(/\.[^.]+$/,path.extname(master));
     const signature=createHash('sha256').update(fs.readFileSync(optimized || master)).digest('hex').slice(0,12);
     const dest=target.replace('assets/','assets/'+signature+'/');
     copy(optimized || master,dest);
@@ -247,4 +253,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { build, buildSite, compileScene, definitions };
+module.exports = { build, buildSite, compileScene, definitions, readerSource };

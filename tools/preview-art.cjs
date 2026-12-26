@@ -3,7 +3,8 @@ const path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const root=path.resolve(__dirname,'..');
-const {output,assets}=require('./compile-story.cjs').build(root,{webPreview:true});
+const {build,readerSource}=require('./compile-story.cjs');
+const {output,assets}=build(root,{webPreview:true});
 const dir=path.join(root,'story/assets/preview');
 fs.mkdirSync(dir,{recursive:true});
 const files=new Set();
@@ -14,8 +15,7 @@ for(const chapter of Object.values(output)) for(const frame of chapter.frames) {
 const hashes={};
 for(const file of files) {
   const name=path.basename(file);
-  const photo=/^\d+\.jpg$/.test(name);
-  const source=photo ? path.join(root,'story/assets/photos',name) : assets.get(file.slice(7));
+  const source=readerSource(root,name,assets.get(file.slice(7)));
   const figure=file.includes('/figure/');
   const dest=path.join(dir,path.parse(name).name+'.webp');
   execFileSync('magick',[source,'-resize',figure?'760x850>':'1440x1440>','-strip','-quality',figure?'83':'78',

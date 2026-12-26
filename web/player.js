@@ -89,10 +89,9 @@ async function openChapter(key) {
 function layout() {
   if(root.hidden) return;
   const key=current.background.split('/').pop().split('.')[0];
-  const framed=!!framing[key] && !clean;
-  stage.classList.toggle('photo-stage',framed);
   const foot=Math.max(6,parseFloat(getComputedStyle($('.reader-dock')).paddingBottom)||0);
-  const crop=framed ? compose(key,innerWidth,innerHeight,settings.size,foot) : null;
+  const crop=compose(key,innerWidth,innerHeight,settings.size,foot,clean);
+  stage.classList.toggle('photo-stage',!!crop);
   art.style.cssText=crop?.image || '';
   $('.photo-shade').style.cssText=crop?.shade || 'display:none';
 }

@@ -25,6 +25,22 @@ test('Web preview offers ending B while the mini program keeps only A',()=>{
     }
   }
 });
+test('Steel keeps the ramp above dialogue and recenters when controls are hidden',()=>{
+  for (const id of ['arrival','ending-a']) {
+    assert.ok(output[id].frames.some(f=>f.background.endsWith('/steel.jpg') && f.figures.length===2));
+  }
+  for (const [w,h] of [[390,844],[416,715],[844,390],[1280,720]]) {
+    const crop = clean => Object.fromEntries([...compose('steel',w,h,17,6,clean).image
+      .matchAll(/(\w+):(-?[\d.]+)%/g)].map(([,key,value])=>[key,Number(value)/100]));
+    const normal = crop(false);
+    const clean = crop(true);
+    assert.ok(Math.abs(normal.width*w/(normal.height*h)-2160/2100)<.001);
+    assert.ok(normal.top + .43*normal.height < (w<h ? .34 : .58));
+    assert.ok(clean.top > normal.top);
+  }
+  assert.equal(compose('rift',390,844,17,6),null);
+  assert.equal(compose('9489',390,844,17,6,true),null);
+});
 test('The two puzzle replies rejoin the same story',()=>{
   const source=output.signal.frames;
   const {pending}=route(source);
